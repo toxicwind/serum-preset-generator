@@ -89,6 +89,19 @@ enemy of momentum. We verify behavior with one sharp test, not five probes.
   kit `:25229` is killed first, then the service starts fresh). One canonical
   owner each. The bootstrapper invokes it inside a visible window.
 
+## Recursive skill-loop + aesthetic demo
+
+- `modules/serum/bun/src/skill-loop.ts` — the **recursive skill-orchestrator**:
+  takes a vibe/skill goal, uses the installed skills (tdd, web-ux-aware,
+  fast-browser-use, browser-task-recovery, serum) to plan steps, executes the
+  serum plan via `lib/freeinference`, reflects on the outcome into learnings,
+  and feeds them back next iteration. Visible, live, self-improving.
+- `modules/serum/bun/test/demo-aesthetic.test.ts` — the **aesthetic headed-
+  browser demo**: drives the LIVE head (:3000) through the real headed Chrome
+  (CDP :9222) on a vibe→preset scenario, screenshots to
+  `web/artifacts/demo-aesthetic.png`, asserts the agent response. Skips if
+  head/browser down. Run: `cd modules/serum/bun && bun test`.
+
 ## House rules
 
 - `web/` is the head of serum: Bun server + React, `bun --hot` for dev,
