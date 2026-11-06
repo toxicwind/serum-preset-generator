@@ -45,7 +45,11 @@ function screenSize() {
     fullPage: true,
     waitUntil: 'networkidle2'
   })
-  if (Buffer.isBuffer(shot)) require('node:fs').writeFileSync(shotPath, shot)
+  if (Buffer.isBuffer(shot)) {
+    const fs = require('node:fs')
+    fs.mkdirSync(path.dirname(shotPath), { recursive: true })
+    fs.writeFileSync(shotPath, shot)
+  }
   console.log('hero shot:', require('node:fs').statSync(shotPath).size, 'bytes →', shotPath)
 
   const alive = setInterval(async () => {

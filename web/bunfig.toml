@@ -37,6 +37,12 @@ coverageReportDir = "coverage"
 coverageIncludes = ["src/**"]
 coverageExcludes = ["src/client.tsx"]
 
+# watch-mode tuning — poll every 200ms, react to any .ts/.tsx/.html change
+[watch]
+poll_interval = 200
+# ignore node_modules and the pnpm monorepo under modules/ (huge, noisy)
+ignore_paths = ["node_modules", "modules"]
+
 [run]
 # `bun run` defaults
 smol = true

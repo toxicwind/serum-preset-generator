@@ -127,7 +127,6 @@ export function App() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="dark reese · slow pad · bright lead …"
-            autoFocus
           />
           <button className="go" type="submit" disabled={busy}>
             vibe it

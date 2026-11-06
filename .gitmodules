@@ -4,3 +4,9 @@
 [submodule "modules/vision-kit"]
 	path = modules/vision-kit
 	url = https://github.com/toxicwind/vision-kit.git
+[submodule "modules/abletonosc"]
+	path = modules/abletonosc
+	url = https://github.com/ideoforms/AbletonOSC.git
+[submodule "modules/ableton-re"]
+	path = modules/ableton-re
+	url = https://github.com/toxicwind/ableton-live-1246-tools.git
