@@ -1,24 +1,16 @@
-# fluxling/codeflux-rig task config targeting the serum repo's TS7/bun refactor
+# fluxling-rig task config targeting the serum repo's TS7/bun refactor
 model: qwen3.6-35b
 fallback_models: [glm-5.3-flash, deepseek-v4-flash]
 max_attempts: 3
 mode: dry-run            # dry-run | apply | apply-push
 interval_minutes: 30
-outbox: /tmp/codeflux-outbox
+outbox: /home/toxic/pens/flux/products/fluxling-rig/outbox
 discovery: none
 
 tasks:
-  - repo: C:/Users/beebe/dev/serum-preset-generator/serum-preset-generator
+  - repo: /home/toxic/pens/flux/products/fluxling-rig
     files:
-      - web/src/vibe.ts
-      - modules/serum/bun/src/agent.ts
-      - modules/fluxling/TS7-CONVERSION.md
+      - src/config.ts
     goal: >-
-      Convert the serum repo's remaining Python + script glue to TS7/bun:
-      (1) ensure web/tsconfig.json is TS7-conformant (Preserve module,
-      moduleResolution bundler, verbatimModuleSyntax, strict, noEmit);
-      (2) make modules/serum/bun/src/agent.ts import the shared
-      lib/freeinference client (FreeInference) for all chat calls instead of
-      inline fetch; (3) reflect the rename to The Auditioner in any comments.
-      Do not touch Python generator internals (modular_generate.py stays
-      Python for zstd/cbor); only TS/tsconfig/module glue changes.
+      Ensure src/config.ts parses the rig.yml task list correctly and the
+      fallback_models array is honored. Run bun test to verify.
