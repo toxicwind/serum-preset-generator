@@ -79,21 +79,15 @@ enemy of momentum. We verify behavior with one sharp test, not five probes.
 
 ## Master orchestrator (single source of truth for the dev loop)
 
-`scripts/orchestrator.ts` is the one command that owns the loop:
-
-```bash
-bun scripts/orchestrator.ts            # adopt-or-start head + browser + kit
-bun scripts/orchestrator.ts --head-only
-bun scripts/orchestrator.ts --no-browser --no-kit
-```
-
-Contract — **the browser is never started over and over**:
-- Each service (head `:3000`, browser `:9222`, kit `:25229`) is either
-  *adopted* (already up → untouched) or *started once* (missing only).
-- A service spawned by the orchestrator that dies gets **exactly one**
-  restart, then stays down with a note (no thrash loop).
-- Prefer `bun scripts/orchestrator.ts` over hand-starting pieces. If you must
-  start a piece manually, first check it isn't already up (`curl` the port).
+- `scripts/bootstrapper.mjs` — **the** entrypoint to bring the loop up. It is
+  **always a forced restart**: it kills any existing head (`:3000`), browser
+  (`:9222`) and kit (`:25229`) processes first, then starts a clean session in
+  a visible console window. Run it whenever you want a guaranteed-fresh loop:
+  `bun scripts/bootstrapper.mjs`.
+- `scripts/orchestrator.ts` — the steady-state supervisor (adopt-or-start each
+  service, one restart-then-stay-down watchdog). The bootstrapper invokes it
+  inside a visible window. It never spawns a second browser; adoption means a
+  live service is left untouched during steady state.
 
 ## House rules
 
