@@ -84,10 +84,10 @@ enemy of momentum. We verify behavior with one sharp test, not five probes.
   (`:9222`) and kit (`:25229`) processes first, then starts a clean session in
   a visible console window. Run it whenever you want a guaranteed-fresh loop:
   `bun scripts/bootstrapper.mjs`.
-- `scripts/orchestrator.ts` — the steady-state supervisor (adopt-or-start each
-  service, one restart-then-stay-down watchdog). The bootstrapper invokes it
-  inside a visible window. It never spawns a second browser; adoption means a
-  live service is left untouched during steady state.
+- `scripts/orchestrator.ts` — the supervisor. It NEVER adopts: every start is a
+  **force-restart** (anything bound to head `:3000` / browser `:9222` /
+  kit `:25229` is killed first, then the service starts fresh). One canonical
+  owner each. The bootstrapper invokes it inside a visible window.
 
 ## House rules
 

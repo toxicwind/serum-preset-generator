@@ -43,7 +43,7 @@ export FREEINFERENCE_BASE=https://freeinference.org/v1  # optional
 ## Usage
 
 ```bash
-python3 scripts/freeinference_hook.py --vibe "dark industrial, cold, metallic" --out ./out
+bun scripts/freeinference.ts --vibe "dark industrial, cold, metallic" --out ./out
 ```
 
 Writes `vibe_profile.json` and `vibe_names.json`. Feed those into `modular_generate.py` per name.

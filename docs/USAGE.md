@@ -32,7 +32,7 @@ python3 scripts/render_mp3.py ./out/Deep\ Detuned\ Reese.SerumPreset --out ./out
 
 ```bash
 export FREEINFERENCE_API_KEY=hyi-...
-python3 scripts/freeinference_hook.py --vibe "dark industrial, cold, metallic" --out ./out
+bun scripts/freeinference.ts --vibe "dark industrial, cold, metallic" --out ./out
 # then for each name in vibe_names.json:
 python3 scripts/modular_generate.py --type Bass --name "..." --out ./out
 ```

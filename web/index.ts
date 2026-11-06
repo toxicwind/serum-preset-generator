@@ -6,10 +6,10 @@ import { vibe, TYPES } from "./src/vibe";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
+const ROOT = resolve(import.meta.dir, "..");
 const execFileAsync = promisify(execFile);
 const ABLETON_BRIDGE = join(ROOT, "scripts", "ableton-bridge.py");
 
-const ROOT = resolve(import.meta.dir, "..");
 const SCRIPT = join(ROOT, "scripts", "modular_generate.py");
 const SRC = join(ROOT, "web", "src");
 const KIT_PLAYWRIGHT = createRequire(join(ROOT, "modules", "vision-kit", "package.json"))("playwright-core");
@@ -151,7 +151,6 @@ export function makeServer(port = 3000): Server {
       if (url.pathname === "/api/kit/snapshot" && req.method === "GET") return kitSnapshot();
       if (url.pathname === "/api/ableton/test" && req.method === "GET") return abletonTest();
       if (url.pathname === "/api/ableton/load" && req.method === "POST") return abletonLoad(req);
-      if (url.pathname === "/api/kit/snapshot" && req.method === "GET") return kitSnapshot();
       const preset = url.pathname.match(/^\/api\/presets\/([^/]+)$/);
       if (preset && req.method === "GET") return download(req, decodeURIComponent(preset[1]));
       return new Response("not found", { status: 404 });
@@ -186,6 +185,30 @@ async function kitSnapshot(): Promise<Response> {
     } finally {
       await browser.close().catch(() => {});
     }
+  } catch (err) {
+    return Response.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 502 });
+  }
+}
+
+async function abletonTest(): Promise<Response> {
+  try {
+    const { stdout } = await execFileAsync("python", [ABLETON_BRIDGE, "test"], { timeout: 15000 });
+    const ok = stdout.includes("OK");
+    return Response.json({ ok, detail: stdout.trim() }, { status: ok ? 200 : 502 });
+  } catch (err) {
+    return Response.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 502 });
+  }
+}
+
+async function abletonLoad(req: Request): Promise<Response> {
+  try {
+    const body = (await req.json()) as { preset?: string };
+    const preset = body.preset ?? "";
+    if (!preset) return Response.json({ ok: false, error: "preset path required" }, { status: 400 });
+    const p = join(artifactDir(), preset);
+    if (!existsSync(p)) return Response.json({ ok: false, error: `no preset ${p}` }, { status: 404 });
+    const { stdout } = await execFileAsync("python", [ABLETON_BRIDGE, "load", "--preset", p], { timeout: 15000 });
+    return Response.json({ ok: true, detail: stdout.trim() });
   } catch (err) {
     return Response.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 502 });
   }
