@@ -10,6 +10,7 @@
 //
 // Env: FREEINFERENCE_API_KEY, FREEINFERENCE_MODEL, FREEINFERENCE_BASE.
 import { FreeInference, type FiMessage } from "../../../../lib/freeinference";
+import { resolvePlan, addLearning, directiveFor } from "./loop-core";
 
 export interface SkillRef {
   name: string;
@@ -67,12 +68,7 @@ Goal: ${goal}
 
 Reply as JSON ONLY: {"steps":[{"skill":"<name>","action":"<one-sentence>","params":{} }]}`;
   const r = await fi.chat(prompt, { maxTokens: 500, temperature: 0.4 });
-  try {
-    const j = JSON.parse(r.content) as { steps?: PlanStep[] };
-    return (j.steps ?? []).slice(0, 3);
-  } catch {
-    return [{ skill: "serum", action: `generate preset for: ${goal}`, params: {} }];
-  }
+  return resolvePlan(r.content, goal);
 }
 
 function reflect(fi: FreeInference, state: LoopState, result: string): Promise<string> {
@@ -106,15 +102,36 @@ export async function runSkillLoop(goal: string, opts: SkillLoopOptions = {}): P
     state.plan = await plan(fi, goal, skills, state.learnings);
     opts.onState?.({ ...state });
 
-    // Execute the first serum step (the vibe→preset directive) via the agent.
+    // ---- EXECUTE every plan step in order (NOT just serum) ----
+    let context = ""; // research takeaways gathered along the way
+    for (const step of state.plan) {
+      opts.onStep?.(step, i);
+      switch (step.skill) {
+        case "fast-browser-use":
+        case "browser-task-recovery":
+          // research via a web search the held Chromium's search page can use
+          context = await researchWeb(goal, step.action);
+          break;
+        case "web-ux-aware":
+          // no-op for now (aesthetic note) — could screenshot via kit
+          context += " [web-ux-aware: aesthetic direction noted]";
+          break;
+        default:
+          // serum / unknown — handled in the final generate below
+          break;
+      }
+    }
+
+    // ---- serum generate, using web context if the plan researched ----
     const serumStep = state.plan.find((s) => s.skill === "serum");
     const directive = serumStep?.action ?? `make a preset for: ${goal}`;
+    const researchBlock = context ? `\nResearch the listener gathered before making the preset:\n${context}` : "";
 
     const exec = await fi.chat(
       `You are the serum preset copilot. The listener's vibe/goal: "${goal}".
-You chose this action: "${directive}".
+You chose this action: "${directive}".${researchBlock}
 Reply as JSON ONLY: {"name":"<preset name>","seed":<int>,"description":"<one line>"}`,
-      { maxTokens: 300, temperature: 0.7 },
+      { maxTokens: 400, temperature: 0.7 },
     );
     let chosenName: string | undefined;
     let description = "";
@@ -130,14 +147,31 @@ Reply as JSON ONLY: {"name":"<preset name>","seed":<int>,"description":"<one lin
     state.learnings.push(await reflect(fi, state, description || exec.content));
 
     opts.onState?.({ ...state });
-    opts.onStep?.(
-      { skill: "serum", action: directive, params: { name: chosenName ?? "" } },
-      i,
-    );
 
     // stop after first meaningful iteration unless a follow-up vibe emerges
     if (i === 0 && state.chosen) break;
   }
 
   return state;
+}
+
+/** Web-research helper: query a search API + summarize results into takeaways.
+ *  Uses a plain DuckDuckGo-lite text search so the loop has real web access. */
+async function researchWeb(goal: string, action: string): Promise<string> {
+  try {
+    const q = encodeURIComponent(goal + " " + action.slice(0, 60));
+    const res = await fetch(`https://html.duckduckgo.com/html/?q=${q}`, {
+      headers: { "user-agent": "Mozilla/5.0 research-agent" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return `[web research unavailable (HTTP ${res.status})]`;
+    const html = await res.text();
+    // crude snippet extraction of result summaries
+    const snips = [...html.matchAll(/class="result__snippet"[^>]*>(.*?)<\/a>/gs)].slice(0, 4).map((m) =>
+      (m[1] ?? "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").trim().slice(0, 180),
+    );
+    return snips.length ? `Web takeaways:\n${snips.map((s) => `- ${s}`).join("\n")}` : "[web research returned no snippets]";
+  } catch (e) {
+    return `[web research failed: ${e instanceof Error ? e.message : String(e)}]`;
+  }
 }
