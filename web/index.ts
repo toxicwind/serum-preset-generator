@@ -193,5 +193,5 @@ async function kitSnapshot(): Promise<Response> {
 
 if (import.meta.main) {
   const server = makeServer();
-  console.log(`serum head listening on http://localhost:${server.port} (hot reload on)`);
+  console.log(`The Auditioner listening on http://localhost:${server.port} (hot reload on)`);
 }

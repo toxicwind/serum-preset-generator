@@ -10,3 +10,9 @@
 [submodule "modules/ableton-re"]
 	path = modules/ableton-re
 	url = https://github.com/toxicwind/ableton-live-1246-tools.git
+[submodule "modules/fluxling"]
+	path = modules/fluxling
+	url = https://github.com/toxicwind/fluxling.git
+[submodule "modules/codeflux-rig"]
+	path = modules/codeflux-rig
+	url = https://github.com/toxicwind/codeflux-rig.git

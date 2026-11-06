@@ -95,7 +95,7 @@ export function App() {
       <div className="panel">
         <div className="brand">
           <div className="logo">SH</div>
-          <h1>Serum Head</h1>
+          <h1>The Auditioner</h1>
         </div>
         <Wave />
         <div className="chat">

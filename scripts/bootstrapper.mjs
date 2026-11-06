@@ -1,16 +1,18 @@
 #!/usr/bin/env bun
 /**
- * serum-bootstrapper — start the ENTIRE dev loop from a clean slate in one
- * command, with the browser and terminal VISIBLE to the user.
+ * serum-bootstrapper — start the ENTIRE dev loop ALWAYS from a clean slate,
+ * with the browser and terminal VISIBLE to the user.
  *
  * What it does:
- *   1. launches the orchestrator (which adopt-or-starts head + kit + browser)
- *      inside a NEW, visible Windows Terminal window
- *   2. waits for all three services to answer
- *   3. prints a status board
+ *   0. FORCE-RESTART: kills any existing head(:3000)/browser(:9222)/kit(:25229)
+ *      bound processes, so a stale session can never linger.
+ *   1. launches the orchestrator (which starts head + kit + browser)
+ *      inside a NEW, visible console window.
+ *   2. waits for all services to answer.
+ *   3. prints a status board.
  *
- * This is the "start new session" entrypoint. Nothing is spawned twice;
- * if a service is already up it's adopted.
+ * This is the "start new session" entrypoint. It NEVER adopts — always a fresh
+ * restart. Run it to get a guaranteed-clean dev loop.
  *
  * Usage:
  *   bun scripts/bootstrapper.mjs
@@ -47,6 +49,29 @@ async function waitUp(port, path, label, tries = 30) {
   console.log(`  ✗ ${label} never came up on :${port}`);
   return false;
 }
+
+// ── 0. FORCE-RESTART — kill anything already bound to our ports ────────
+// The bootstrapper ALWAYS restarts, never adopts. Stop existing head/browser/
+// kit so we start from a guaranteed-clean session.
+import { execSync } from "node:child_process";
+
+const KILL_PORTS = args.has("--no-kit") ? [3000, 9222] : [3000, 9222, 25229];
+function forceKill() {
+  for (const port of KILL_PORTS) {
+    try {
+      // find owner PIDs for the port and kill them + children
+      execSync(
+        `powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"`,
+        { stdio: "ignore" }
+      );
+    } catch {
+      /* nothing on port — fine */
+    }
+  }
+}
+forceKill();
+await sleep(1500); // let sockets + handle flush
+console.log("[bootstrapper] force-restarted — stale head/browser/kit killed");
 
 // ── 1. Launch the orchestrator in a VISIBLE, independent console window ──
 // `cmd /c start "" cmd /k` gives the orchestrator its own real terminal the
