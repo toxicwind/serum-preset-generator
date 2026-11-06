@@ -1,0 +1,25 @@
+{
+  "servers": {
+    "typescript-native": {
+      "command": "C:\\\\Program Files\\\\nodejs\\\\tsc",
+      "args": ["--lsp", "--stdio"],
+      "fileTypes": [".ts", ".tsx", ".js", ".jsx"],
+      "rootMarkers": ["bunfig.toml", "package.json", ".git"],
+      "settings": {
+        "typescript": {
+          "suggest.autoImports": true,
+          "inlayHints.parameterNames.enabled": "literals"
+        }
+      }
+    },
+    "typescript-language-server": {
+      "disabled": true
+    },
+    "pyright": {
+      "command": "C:\\\\Python315\\\\Scripts\\\\pyright-langserver",
+      "fileTypes": [".py"],
+      "rootMarkers": ["pyproject.toml", "setup.py", "requirements.txt", ".git"]
+    }
+  },
+  "idleTimeoutMs": 300000
+}
