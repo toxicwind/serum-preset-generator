@@ -31,7 +31,7 @@ function screenSize() {
     executablePath: CHROME,
     headless: false,
     defaultViewport: { width, height },
-    args: [`--window-size=${width},${height}`, '--window-position=0,0']
+    args: [`--window-size=${width},${height}`, '--window-position=0,0', '--remote-debugging-port=9222']
   })
   const ctx = await browserless.createContext()
   console.log('browser open →', URL)

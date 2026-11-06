@@ -1,3 +1,6 @@
 [submodule "modules/browserless"]
 	path = modules/browserless
 	url = https://github.com/microlinkhq/browserless.git
+[submodule "modules/vision-kit"]
+	path = modules/vision-kit
+	url = https://github.com/toxicwind/vision-kit.git

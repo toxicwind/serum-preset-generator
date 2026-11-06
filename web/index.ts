@@ -1,4 +1,5 @@
 import { type Server } from "bun";
+import { createRequire } from "node:module";
 import { mkdirSync, readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, resolve, extname } from "node:path";
 import { vibe, TYPES } from "./src/vibe";
@@ -6,6 +7,7 @@ import { vibe, TYPES } from "./src/vibe";
 const ROOT = resolve(import.meta.dir, "..");
 const SCRIPT = join(ROOT, "scripts", "modular_generate.py");
 const SRC = join(ROOT, "web", "src");
+const KIT_PLAYWRIGHT = createRequire(join(ROOT, "modules", "vision-kit", "package.json"))("playwright-core");
 
 export function artifactDir(): string {
   const dir = join(ROOT, "web", "artifacts");
@@ -100,6 +102,24 @@ async function vibePreset(req: Request): Promise<Response> {
   }
 }
 
+async function kitSnapshot(): Promise<Response> {
+  try {
+    const browser = await KIT_PLAYWRIGHT.chromium.connectOverCDP("http://127.0.0.1:9222");
+    try {
+      const page =
+        browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().includes("localhost:3000")) ??
+        browser.contexts().flatMap((c) => c.pages())[0];
+      if (!page) return Response.json({ ok: false, error: "no page in the held browser" }, { status: 502 });
+      const png = await page.screenshot({ fullPage: true });
+      return new Response(png, { headers: { "content-type": "image/png" } });
+    } finally {
+      await browser.close().catch(() => {});
+    }
+  } catch (err) {
+    return Response.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 502 });
+  }
+}
+
 function download(req: Request, name: string): Response {
   const file = join(artifactDir(), name);
   if (!existsSync(file)) return new Response("not found", { status: 404 });
@@ -121,6 +141,7 @@ export function makeServer(port = 3000): Server {
       if (url.pathname === "/__hmr") return new Response(srcStamp());
       if (url.pathname === "/api/generate" && req.method === "POST") return generate(req);
       if (url.pathname === "/api/vibe" && req.method === "POST") return vibePreset(req);
+      if (url.pathname === "/api/kit/snapshot" && req.method === "GET") return kitSnapshot();
       const preset = url.pathname.match(/^\/api\/presets\/([^/]+)$/);
       if (preset && req.method === "GET") return download(req, decodeURIComponent(preset[1]));
       return new Response("not found", { status: 404 });
