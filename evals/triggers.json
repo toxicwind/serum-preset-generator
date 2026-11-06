@@ -1,0 +1,10 @@
+{
+  "skill": "serum-preset-generator",
+  "test_cases": [
+    {"input": "create a new serum preset", "should_trigger": true},
+    {"input": "generate a serum 2 patch with a fresh seed", "should_trigger": true},
+    {"input": "what is the .SerumPreset file format", "should_trigger": true},
+    {"input": "how do I make a bass in vital", "should_trigger": false},
+    {"input": "list my github repos", "should_trigger": false}
+  ]
+}

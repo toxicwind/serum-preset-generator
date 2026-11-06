@@ -1,0 +1,20 @@
+{
+  "skill": "serum-preset-generator",
+  "test_cases": [
+    {
+      "name": "generate_serum2_fresh_seed",
+      "input": "create a new serum preset",
+      "assertions": ["runs generator with no fixed seed", "writes a .SerumPreset file", "reports seed and path"]
+    },
+    {
+      "name": "generate_with_seed",
+      "input": "generate a serum preset with seed 42 named TestBass",
+      "assertions": ["passes --seed 42 --name TestBass", "produces deterministic output for that seed"]
+    },
+    {
+      "name": "inspect_format",
+      "input": "what is the serum 2 preset format",
+      "assertions": ["references XferJson header and zstd CBOR payload", "notes plainParams and module names"]
+    }
+  ]
+}
