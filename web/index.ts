@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, resolve, extname } from "node:path";
 import { vibe, TYPES } from "./src/vibe";
+import { runSkillLoop } from "../modules/serum/bun/src/skill-loop";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
@@ -150,6 +151,7 @@ export function makeServer(port = 3000): Server {
       if (url.pathname === "/api/vibe" && req.method === "POST") return vibePreset(req);
       if (url.pathname === "/api/kit/snapshot" && req.method === "GET") return kitSnapshot();
       if (url.pathname === "/api/ableton/test" && req.method === "GET") return abletonTest();
+      if (url.pathname === "/api/skill-loop" && req.method === "POST") return skillLoopRun(req);
       if (url.pathname === "/api/ableton/load" && req.method === "POST") return abletonLoad(req);
       const preset = url.pathname.match(/^\/api\/presets\/([^/]+)$/);
       if (preset && req.method === "GET") return download(req, decodeURIComponent(preset[1]));
@@ -211,6 +213,25 @@ async function abletonLoad(req: Request): Promise<Response> {
     return Response.json({ ok: true, detail: stdout.trim() });
   } catch (err) {
     return Response.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 502 });
+  }
+}
+
+async function skillLoopRun(req: Request): Promise<Response> {
+  try {
+    const body = (await req.json()) as { goal?: string };
+    const goal = (body.goal ?? "").trim();
+    if (!goal) return Response.json({ ok: false, error: "goal required" }, { status: 400 });
+    const state = await runSkillLoop(goal, { maxIterations: 3 });
+    return Response.json({
+      ok: true,
+      goal,
+      plan: state.plan,
+      chosen: state.chosen,
+      fileName: state.fileName,
+      learnings: state.learnings,
+    });
+  } catch (err) {
+    return Response.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
 }
 
