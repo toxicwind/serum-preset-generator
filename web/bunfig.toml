@@ -1,0 +1,42 @@
+# ── serum head / bunfig.toml ─────────────────────────────────────────────
+# Runtime + toolchain configuration for the Serum Preset Generator head.
+# Bun-native: server, dev, tests, coverage all through one binary.
+
+[install]
+# global bun package bin dir (Windows: %USERPROFILE%\.bun\bin)
+globalBinDir = "~/.bun/bin"
+# always build native deps from source when the platform needs it
+noSave = false
+dev = true
+optional = true
+frozenLockfile = false
+
+[debug]
+# attach chrome devtools frontend on breakpoints
+frontend = true
+
+[fmt]
+lineWidth = 100
+semiColons = true
+tabWidth = 2
+trailingNewline = true
+
+[serve]
+# dev-server behavior for `bun --hot`
+development = true
+hot = "fast"
+
+[test]
+root = "."
+preload = []
+bail = false
+# full test scaffolding: coverage gates on every `bun test`
+coverage = true
+coverageThreshold = 0.6
+coverageReportDir = "coverage"
+coverageIncludes = ["src/**"]
+coverageExcludes = ["src/client.tsx"]
+
+[run]
+# `bun run` defaults
+smol = true

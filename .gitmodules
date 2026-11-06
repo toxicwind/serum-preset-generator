@@ -1,0 +1,3 @@
+[submodule "modules/browserless"]
+	path = modules/browserless
+	url = https://github.com/microlinkhq/browserless.git
